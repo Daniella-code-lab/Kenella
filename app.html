@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Kenella — Your trading co-pilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F3;--surface:#fff;--s2:#F0F1EC;--ink:#101613;--ink2:#3D4741;--muted:#68736C;--line:rgba(16,22,19,.12);--gold:#B8860B;--gb:#D9A62E;--green:#0E9F6E;--gsoft:rgba(14,159,110,.12);--red:#D64545;--rsoft:rgba(214,69,69,.1);--amber:#B77900;--asoft:rgba(217,166,46,.16);--dark:#0E130F}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0F0C;--surface:#141A15;--s2:#1A211B;--ink:#F2EFE6;--ink2:#C9D1C6;--muted:#93A191;--line:rgba(242,239,230,.13);--gold:#D9A62E;--green:#2ED39A;--red:#FF7A6B;--amber:#F5B942}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button,input,select{font:inherit;min-height:46px}
+:focus-visible{outline:3px solid var(--gb);outline-offset:2px}
+.wrap{width:min(960px,100% - 2rem);margin:0 auto}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.12em;text-decoration:none;color:var(--ink);font-size:1.15rem}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--dark);color:#EBC25E;display:grid;place-items:center;letter-spacing:0}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0}
+h2{font-size:1.5rem;margin-bottom:.3rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem;margin-top:14px}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+label{display:block;font-weight:800;font-size:.92rem;margin:14px 0 4px}
+.hint{font-weight:500;color:var(--muted);font-size:.82rem;margin:0 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;border:1px solid var(--line);background:var(--s2);color:var(--ink);border-radius:12px;padding:8px 12px}
+input[type=range]{width:100%;accent-color:var(--gb);min-height:36px}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--gb);color:#191203}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sb{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:130px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font-weight:700;cursor:pointer;text-align:left;line-height:1.3}
+.seg button small{display:block;font-weight:500;color:var(--muted)}
+.seg button.on{border-color:var(--gb);background:var(--asoft)}
+.bar{height:12px;background:var(--s2);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.5rem}
+.pill{font-size:.72rem;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--gsoft);color:var(--green)}
+.pill.lock{background:var(--rsoft);color:var(--red)}
+.ticket{background:var(--dark);color:#F2EFE6;border-radius:16px;padding:1.1rem}
+.ticket p{margin:.5rem 0}
+.ticket b{color:#EBC25E}
+.v{border-radius:12px;padding:10px 12px;font-weight:700;font-size:.92rem;margin-top:10px}
+.v.ok{background:#0f3d26;color:#8dffbe}.v.warn{background:#3a2c08;color:#ffd166}.v.block{background:#3d1111;color:#ff9a9a}
+ul.checks{list-style:none;padding:0;margin:10px 0 0;font-size:.88rem}
+ul.checks li{padding:3px 0}
+.err{color:var(--red);font-weight:700;font-size:.9rem;min-height:1.3em;margin:8px 0 0}
+.ok-msg{color:var(--green);font-weight:700;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.win{color:var(--green);font-weight:700}.loss{color:var(--red);font-weight:700}
+.tbl{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-top:10px;background:var(--surface)}
+summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:44px}
+details p{margin:0 0 12px;color:var(--ink2);font-size:.92rem}
+.notice{background:var(--asoft);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+.trade{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:6px}
+.tabs button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font-weight:800;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="/"><span class="mark">K</span>KENELLA</a>
+  <div class="row" id="navRight"></div>
+</div></header>
+
+<main class="wrap">
+
+<!-- AUTH -->
+<section id="auth" class="hidden">
+  <div class="card" style="max-width:460px;margin:30px auto">
+    <h2>Welcome to Kenella</h2>
+    <p class="muted">New to trading? Perfect. Kenella helps you decide how much to risk <b>before</b> you trade, so one bad day doesn't wipe you out.</p>
+    <div class="tabs"><button id="tabUp" class="on" type="button">Create account</button><button id="tabIn" type="button">Log in</button></div>
+    <form id="authForm" novalidate>
+      <label for="email">Email</label><input type="email" id="email" autocomplete="email" required>
+      <label for="pw">Password <span class="hint" style="display:inline">(at least 8 characters)</span></label><input type="password" id="pw" autocomplete="current-password" required>
+      <p class="err" id="authErr" role="alert"></p>
+      <button class="btn" style="width:100%" id="authBtn">Create my free account</button>
+    </form>
+    <p class="small muted">Kenella never asks for your exchange password and never touches your money. Everything here is practice-and-planning tools: you place real trades on your own exchange.</p>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup" class="hidden">
+  <div class="card">
+    <h2>Quick setup (30 seconds)</h2>
+    <p class="muted">Three simple questions. You can change them any time.</p>
+    <label for="sBal">About how much money do you have on your exchange? (₦)</label>
+    <input type="number" id="sBal" min="0" step="1000">
+    <label for="sDay">What's the most you're okay losing in <u>one day</u>? (₦)</label>
+    <p class="hint">Pick an amount that wouldn't ruin your week. Many careful traders choose 2–5% of their money.</p>
+    <input type="number" id="sDay" min="100" step="500">
+    <details><summary>Advanced settings (you can skip these)</summary>
+      <label for="sLev">Highest leverage I allow myself</label>
+      <p class="hint">Leverage lets you trade bigger than your money. It also makes losses come faster. Beginners are safest at 1–3x.</p>
+      <input type="number" id="sLev" min="1" max="50">
+      <label for="sFx">Dollar rate (₦ per $1)</label><input type="number" id="sFx" min="1">
+    </details>
+    <p class="err" id="setupErr" role="alert"></p>
+    <button class="btn" id="setupBtn">Save and continue</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dash" class="hidden">
+  <div class="card">
+    <div class="row sb"><h2>Today</h2><span class="pill" id="lockPill">Trading open</span></div>
+    <div class="row sb"><span class="muted small" id="todayLine"></span><span class="muted small" id="resetLine"></span></div>
+    <div class="bar"><i id="dayBar" style="width:0"></i></div>
+    <p class="small muted" style="margin:0" id="dayHelp"></p>
+  </div>
+
+  <div class="card" id="planCard">
+    <h2>Plan a trade</h2>
+    <p class="muted" style="margin-top:0">Answer these and Kenella works out your trade size. Kenella doesn't place the trade: you copy the numbers into your exchange.</p>
+    <div class="grid2">
+      <div>
+        <label for="pair">1. Which coin?</label>
+        <select id="pair"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option><option value="SOL">Solana (SOL)</option></select>
+        <label>2. What do you think will happen to the price?</label>
+        <div class="seg" id="sideSeg">
+          <button type="button" data-s="long" class="on">Go up<small>"Long": you profit if price rises</small></button>
+          <button type="button" data-s="short">Go down<small>"Short": you profit if price falls</small></button>
+        </div>
+        <label for="risk">3. If I'm wrong, the most I'm okay losing is (₦)</label>
+        <p class="hint">This is the key number. Kenella builds the whole trade around it.</p>
+        <input type="number" id="risk" min="100" step="500" value="2000">
+        <div class="small muted" id="riskPct"></div>
+        <label for="stop">4. Get me out if price moves against me by <b id="stopLbl">2%</b></label>
+        <p class="hint">This is your "stop-loss". A wider exit means a smaller trade for the same risk.</p>
+        <input type="range" id="stop" min="0.5" max="10" step="0.5" value="2">
+        <details id="adv"><summary>Advanced: leverage</summary>
+          <label for="lev">Leverage: <b id="levLbl">3x</b></label>
+          <p class="hint">Higher leverage means less of your own money is tied up, but the exchange force-closes you sooner if price moves against you.</p>
+          <input type="range" id="lev" min="1" max="50" step="1" value="3">
+        </details>
+      </div>
+      <div>
+        <div class="ticket" id="ticket" aria-live="polite"><p>Loading prices…</p></div>
+        <div class="v ok hidden" id="verdict"></div>
+        <ul class="checks" id="checks"></ul>
+        <button class="btn" id="saveBtn" style="width:100%;margin-top:12px">Save this plan</button>
+        <p class="err" id="planErr" role="alert"></p>
+        <p class="small muted" id="priceNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Open plans</h2>
+    <p class="muted small" style="margin-top:0">When a trade ends on your exchange, come back and record how it went. That keeps your daily limit and coach accurate.</p>
+    <div id="openList"></div>
+  </div>
+
+  <div class="card">
+    <div class="row sb"><h2>Your history</h2><span class="small muted" id="histCount"></span></div>
+    <div class="tbl"><table><thead><tr><th>When</th><th>Coin</th><th>Risked</th><th>Result</th></tr></thead><tbody id="hist"></tbody></table></div>
+  </div>
+
+  <div class="card"><h2>Your coach</h2><div id="coach"></div></div>
+
+  <div class="card">
+    <h2>Words you'll see</h2>
+    <details><summary>Leverage</summary><p>Borrowing from the exchange to trade bigger than your own money. 5x means a trade 5 times your input. Gains and losses are both 5 times bigger.</p></details>
+    <details><summary>Stop-loss</summary><p>A price where you agree to exit and accept a small loss, so it doesn't turn into a big one. Set it before you enter the trade.</p></details>
+    <details><summary>Liquidation</summary><p>When your losses eat up the money backing the trade and the exchange closes it for you, usually losing everything you put in that trade. Lower leverage keeps this far away.</p></details>
+    <details><summary>Long and short</summary><p>Long means you profit if price goes up. Short means you profit if price goes down.</p></details>
+    <details><summary>Fees, spread, slippage, funding</summary><p>The hidden costs of trading. Fees are what the exchange charges. Spread is the gap between buy and sell price. Slippage is getting a slightly worse price than you saw. Funding is a small regular payment between long and short traders on perpetual contracts.</p></details>
+    <details><summary>Daily loss lock</summary><p>Once your losses today reach your daily limit, Kenella stops approving new plans until 7am the next day. The urge to win it back is how small losses become big ones.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="row"><button class="btn ghost" id="editSet">Change my limits</button><button class="btn ghost" id="delBtn">Delete my account</button></div>
+    <p class="err" id="delErr"></p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Kenella is a planning and education tool. It is not financial advice and cannot guarantee profit or protect against loss. Crypto trading is risky: never trade money you can't afford to lose. Liquidation prices shown are estimates, so check your exchange's own figure.</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var ME=null, STATUS=null, side="long", signup=true, planTimer=null, lastPlan=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function N(n){return "₦"+Math.round(n).toLocaleString("en-NG")}
+function api(method,url,body){
+  return fetch(url,{method:method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||"Something went wrong");e.status=r.status;throw e;}return j;});});
+}
+function show(id){["auth","setup","dash"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});}
+
+/* ---- auth ---- */
+function setTab(up){signup=up;$("tabUp").classList.toggle("on",up);$("tabIn").classList.toggle("on",!up);$("authBtn").textContent=up?"Create my free account":"Log in";$("pw").autocomplete=up?"new-password":"current-password";$("authErr").textContent="";}
+$("tabUp").onclick=function(){setTab(true)};$("tabIn").onclick=function(){setTab(false)};
+$("authForm").addEventListener("submit",function(e){
+  e.preventDefault();$("authErr").textContent="";$("authBtn").disabled=true;
+  api("POST",signup?"/api/auth/signup":"/api/auth/login",{email:$("email").value,password:$("pw").value})
+   .then(function(){$("pw").value="";return boot();})
+   .catch(function(er){$("authErr").textContent=er.message})
+   .then(function(){$("authBtn").disabled=false});
+});
+function nav(){
+  var n=$("navRight");n.innerHTML="";
+  if(ME){var s=document.createElement("span");s.className="small muted";s.textContent=ME.email;var b=document.createElement("button");b.className="btn ghost";b.textContent="Log out";b.onclick=function(){api("POST","/api/auth/logout",{}).then(function(){ME=null;nav();show("auth");});};n.appendChild(s);n.appendChild(b);}
+}
+
+/* ---- setup ---- */
+function fillSetup(){var s=ME.settings;$("sBal").value=s.balanceNgn;$("sDay").value=s.dailyLimitNgn;$("sLev").value=s.maxLeverage;$("sFx").value=s.fxRate;}
+$("setupBtn").onclick=function(){
+  $("setupErr").textContent="";
+  api("PUT","/api/settings",{balanceNgn:$("sBal").value,dailyLimitNgn:$("sDay").value,maxLeverage:$("sLev").value,fxRate:$("sFx").value,onboarded:true})
+   .then(function(r){ME=r.user;STATUS=r.status;showDash();})
+   .catch(function(er){$("setupErr").textContent=er.message});
+};
+$("editSet").onclick=function(){fillSetup();show("setup");};
+
+/* ---- dashboard ---- */
+function renderStatus(){
+  var s=STATUS,pct=s.limitNgn?Math.min(100,s.usedNgn/s.limitNgn*100):0;
+  $("dayBar").style.width=pct+"%";$("dayBar").style.background=pct>=75?"var(--red)":"var(--green)";
+  $("todayLine").textContent="Lost today: "+N(s.usedNgn)+" of your "+N(s.limitNgn)+" limit";
+  var ms=Math.max(0,s.resetsAt-Date.now()),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);
+  $("resetLine").textContent="Resets in "+h+"h "+m+"m (7am)";
+  var p=$("lockPill");p.textContent=s.locked?"🔒 Locked for today":"Trading open";p.className="pill"+(s.locked?" lock":"");
+  $("dayHelp").textContent=s.locked?"You've reached today's limit. Step away. The market will still be here tomorrow.":pct>=75?"You're close to today's limit. Be extra careful.":"Wins don't raise your limit mid-day. That keeps the limit honest.";
+  $("saveBtn").disabled=s.locked;
+}
+function showDash(){
+  show("dash");nav();
+  $("lev").value=Math.min(+$("lev").value,ME.settings.maxLeverage)||ME.settings.maxLeverage;
+  $("lev").max=Math.max(ME.settings.maxLeverage,10);
+  renderStatus();schedulePlan();loadTrades();loadCoach();
+}
+function schedulePlan(){clearTimeout(planTimer);planTimer=setTimeout(doPlan,250);}
+function planBody(){return {pair:$("pair").value,side:side,riskNgn:+$("risk").value,stopPct:+$("stop").value,leverage:+$("lev").value};}
+function doPlan(){
+  $("stopLbl").textContent=$("stop").value+"%";$("levLbl").textContent=$("lev").value+"x";
+  var bal=ME.settings.balanceNgn,r=+$("risk").value;
+  $("riskPct").textContent=bal>0?"That's "+(r/bal*100).toFixed(1)+"% of your money.":"";
+  if(!(r>=100)){$("ticket").innerHTML="<p>Enter an amount of at least ₦100.</p>";return;}
+  api("POST","/api/plan",planBody()).then(function(p){
+    lastPlan=p;
+    var verb=p.side==="long"?"Buy":"Sell (short)";
+    $("ticket").innerHTML=
+      "<p>"+verb+" about <b>$"+Math.round(p.notionalUsd).toLocaleString()+"</b> of "+esc(p.pair)+" <span style='opacity:.7'>("+p.qty.toFixed(4)+" "+esc(p.pair)+")</span></p>"
+     +"<p>You put in <b>"+N(p.marginNgn)+"</b> of your own money.</p>"
+     +"<p>Set your exit (stop-loss) at <b>$"+p.stopPrice.toLocaleString("en-US",{maximumFractionDigits:2})+"</b>. If it hits, you lose about <b>"+N(p.lossAtStopNgn)+"</b> including costs.</p>"
+     +"<p style='opacity:.8;font-size:.88rem'>Costs: fees "+N(p.costs.fees)+" · spread "+N(p.costs.spread)+" · slippage "+N(p.costs.slippage)+" · funding (24h) "+(p.costs.funding24h<0?"you receive ":"")+N(Math.abs(p.costs.funding24h))+". Price must move "+p.breakEvenPct.toFixed(2)+"% your way just to break even. The exchange would force-close you around $"+p.liqPrice.toLocaleString("en-US",{maximumFractionDigits:2})+" (estimate).</p>";
+    var v=$("verdict");v.className="v "+p.verdict;v.textContent=(p.verdict==="ok"?"✅ ":p.verdict==="warn"?"⚠️ ":"⛔ ")+p.message;
+    $("checks").innerHTML=p.checks.map(function(c){return "<li>"+(c.ok?"✅ ":"❌ ")+esc(c.text)+"</li>"}).join("");
+    $("saveBtn").disabled=(p.verdict==="block");
+    $("priceNote").textContent=p.livePrice?"Using live Bybit prices.":"Live prices unavailable, so sample prices are used. Don't copy these numbers to a real trade.";
+    $("planErr").textContent="";
+  }).catch(function(er){$("planErr").textContent=er.message;if(er.status===401){ME=null;nav();show("auth");}});
+}
+["pair","risk","stop","lev"].forEach(function(i){$(i).addEventListener("input",schedulePlan)});
+$("sideSeg").onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.classList.remove("on")});b.classList.add("on");side=b.dataset.s;schedulePlan();};
+$("saveBtn").onclick=function(){
+  $("saveBtn").disabled=true;$("planErr").textContent="";
+  api("POST","/api/trades",planBody()).then(function(r){STATUS=r.status;renderStatus();loadTrades();schedulePlan();})
+   .catch(function(er){$("planErr").textContent=er.message;});
+};
+
+/* ---- trades ---- */
+function loadTrades(){
+  api("GET","/api/trades").then(function(r){
+    STATUS=r.status;renderStatus();
+    var op=r.trades.filter(function(t){return t.status==="open"}),cl=r.trades.filter(function(t){return t.status==="closed"});
+    var box=$("openList");box.innerHTML="";
+    if(!op.length){box.innerHTML="<p class='muted'>No open plans yet.</p>";}
+    op.forEach(function(t){
+      var d=document.createElement("div");d.className="trade";
+      d.innerHTML="<b>"+esc(t.pair)+" · "+(t.side==="long"?"going up":"going down")+"</b> <span class='muted small'>risking "+N(t.riskNgn)+", exit at $"+t.stopPrice.toLocaleString("en-US",{maximumFractionDigits:2})+"</span>"
+       +"<div class='row' style='margin-top:8px'><select aria-label='Outcome' style='max-width:140px'><option value='loss'>I lost</option><option value='profit'>I won</option></select><input type='number' min='0' placeholder='Amount in ₦' aria-label='Amount in naira' style='max-width:170px'><button class='btn dark'>Record result</button><button class='btn ghost'>Cancel plan</button></div><p class='err'></p>";
+      var sel=d.querySelector("select"),inp=d.querySelector("input"),bs=d.querySelectorAll("button"),er=d.querySelector(".err");
+      bs[0].onclick=function(){er.textContent="";api("POST","/api/trades/close",{id:t.id,outcome:sel.value,amountNgn:+inp.value}).then(function(){loadTrades();loadCoach();schedulePlan();}).catch(function(x){er.textContent=x.message});};
+      bs[1].onclick=function(){api("POST","/api/trades/cancel",{id:t.id}).then(function(){loadTrades();});};
+      box.appendChild(d);
+    });
+    $("histCount").textContent=cl.length+" finished";
+    var tb=$("hist");tb.innerHTML="";
+    cl.slice(0,20).forEach(function(t){var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+new Date(t.closedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+"</td><td>"+esc(t.pair)+"</td><td>"+N(t.riskNgn)+"</td><td class='"+(t.pnl>=0?"win":"loss")+"'>"+(t.pnl>=0?"+":"−")+N(Math.abs(t.pnl))+"</td>";tb.appendChild(tr);});
+  }).catch(function(){});
+}
+function loadCoach(){
+  api("GET","/api/coach").then(function(c){
+    var b=$("coach");
+    if(!c.ready){b.innerHTML="<p class='muted'>Record at least "+c.need+" finished trades and your coach will show patterns in <i>your</i> trading (you have "+c.have+"). Until then, no generic advice.</p>";return;}
+    var h="<p class='muted small'>Based on your "+c.n+" finished trades.</p>";
+    c.groups.forEach(function(g){var w=g.winRate;
+      h+="<div style='margin:10px 0'><div class='row sb small'><span>"+esc(g.label)+" ("+g.n+")</span><b>"+(w===null?"—":w+"% won")+"</b></div><div class='bar'><i style='width:"+(w||0)+"%;background:"+(w===null?"var(--line)":w<30?"var(--red)":w<45?"var(--amber)":"var(--green)")+"'></i></div></div>";});
+    c.insights.forEach(function(i){h+="<div class='notice'>"+i.icon+" "+esc(i.text)+"</div>"});
+    b.innerHTML=h+"<p class='small muted'>"+esc(c.note)+"</p>";
+  }).catch(function(){});
+}
+
+/* ---- delete account ---- */
+var armed=false;
+$("delBtn").onclick=function(){
+  if(!armed){armed=true;$("delBtn").textContent="Tap again to permanently delete";setTimeout(function(){armed=false;$("delBtn").textContent="Delete my account"},5000);return;}
+  api("POST","/api/account/delete",{confirm:"DELETE"}).then(function(){ME=null;nav();setTab(true);show("auth");}).catch(function(er){$("delErr").textContent=er.message});
+};
+
+/* ---- boot ---- */
+function boot(){
+  return api("GET","/api/me").then(function(r){
+    ME=r.user;STATUS=r.status;nav();
+    if(!ME.settings.onboarded){fillSetup();show("setup");}else showDash();
+  }).catch(function(){ME=null;nav();show("auth");});
+}
+setInterval(function(){if(ME&&STATUS&&!$("dash").classList.contains("hidden"))renderStatus();},60000);
+boot();
+})();
+</script>
+</body>
+</html>

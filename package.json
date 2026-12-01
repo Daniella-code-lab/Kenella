@@ -1,0 +1,9 @@
+{
+  "name": "kenella",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kenella: risk-first trading co-pilot",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js" },
+  "engines": { "node": ">=18" }
+}
